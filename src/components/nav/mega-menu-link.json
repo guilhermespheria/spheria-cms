@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_nav_mega_menu_links",
+  "info": {
+    "displayName": "Mega Menu Link",
+    "icon": "link"
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "sublinks": {
+      "type": "component",
+      "repeatable": true,
+      "component": "nav.sublink"
+    }
+  }
+}

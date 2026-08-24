@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_nav_mega_menu_columns",
+  "info": {
+    "displayName": "Mega Menu Column",
+    "icon": "layout"
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string",
+      "required": true
+    },
+    "links": {
+      "type": "component",
+      "repeatable": true,
+      "component": "nav.mega-menu-link"
+    }
+  }
+}

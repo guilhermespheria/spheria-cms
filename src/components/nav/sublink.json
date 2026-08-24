@@ -1,0 +1,14 @@
+{
+  "collectionName": "components_nav_sublinks",
+  "info": {
+    "displayName": "Sublink",
+    "icon": "link"
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    }
+  }
+}

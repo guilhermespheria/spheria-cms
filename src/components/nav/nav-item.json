@@ -1,0 +1,23 @@
+{
+  "collectionName": "components_nav_nav_items",
+  "info": {
+    "displayName": "Nav Item",
+    "icon": "bulletList"
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "href": {
+      "type": "string",
+      "required": true
+    },
+    "megaMenuColumns": {
+      "type": "component",
+      "repeatable": true,
+      "component": "nav.mega-menu-column"
+    }
+  }
+}

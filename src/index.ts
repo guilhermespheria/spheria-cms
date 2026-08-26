@@ -89,7 +89,10 @@ async function seedAdminRole(
     actions.map((action) => ({
       action: `plugin::content-manager.explorer.${action}`,
       subject: `api::${subject}.${subject}`,
-      fields: ['*'],
+      // Omitting `fields` (rather than passing ['*']) is what Strapi reads
+      // as "every field allowed" — `fields: ['*']` is instead parsed as a
+      // literal field named "*", which matches nothing and hides every
+      // real field in the detail view even though the list still shows.
       conditions: [],
     })),
   );

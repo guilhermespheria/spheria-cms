@@ -146,10 +146,12 @@ const CASE_STUDIES = [
   { client: '[Cliente C]', kpi: '+2.5x', result: 'conversión digital', description: '[Rediseño de experiencia digital omnicanal.]' },
 ];
 
+// `sphereSlug` matches a Sphera's `slug` field — resolved to a real relation
+// at seed time by seedInsights() below, not stored as-is.
 const INSIGHTS = [
-  { slug: 'ia-generativa-arquitectura-empresarial', title: '[Cómo la IA generativa está transformando la arquitectura empresarial]', category: 'sTECH', date: null, excerpt: '[Un vistazo a cómo las organizaciones están repensando sus plataformas core.]' },
-  { slug: 'senales-dato-no-listo-para-ia', title: '[5 señales de que tu dato no está listo para IA]', category: 'sDATA', date: null, excerpt: '[Checklist práctico para evaluar la madurez de datos de tu organización.]' },
-  { slug: 'futuro-cuidado-salud-predictivo', title: '[El futuro del cuidado de salud es predictivo]', category: 'sCARE', date: null, excerpt: '[Cómo la tecnología está habilitando un modelo de salud más humano y anticipado.]' },
+  { slug: 'ia-generativa-arquitectura-empresarial', title: '[Cómo la IA generativa está transformando la arquitectura empresarial]', sphereSlug: 'stech', date: null, excerpt: '[Un vistazo a cómo las organizaciones están repensando sus plataformas core.]' },
+  { slug: 'senales-dato-no-listo-para-ia', title: '[5 señales de que tu dato no está listo para IA]', sphereSlug: 'sdata', date: null, excerpt: '[Checklist práctico para evaluar la madurez de datos de tu organización.]' },
+  { slug: 'futuro-cuidado-salud-predictivo', title: '[El futuro del cuidado de salud es predictivo]', sphereSlug: 'scare', date: null, excerpt: '[Cómo la tecnología está habilitando un modelo de salud más humano y anticipado.]' },
 ];
 
 const TESTIMONIALS = [
@@ -291,13 +293,45 @@ async function seedCollection(strapi: any, uid: string, label: string, records: 
   strapi.log.info(`[bootstrap] ${label}: seeded ${records.length} entries.`);
 }
 
+// Insights need their `sphera` relation resolved from a slug — handled
+// separately from the generic seedCollection(). Also self-heals: if entries
+// already exist from before the category→sphera migration (no relation
+// populated), it wipes and recreates them rather than leaving them broken.
+async function seedInsights(strapi: any) {
+  const uid = 'api::insight.insight';
+  const existing = await strapi.db.query(uid).findMany({ populate: ['sphera'] });
+  const needsMigration = existing.length === 0 || existing.some((e: any) => !e.sphera);
+
+  if (!needsMigration) {
+    strapi.log.info(`[bootstrap] Insights: ${existing.length} entries already present — skipping.`);
+    return;
+  }
+
+  if (existing.length > 0) {
+    strapi.log.info(`[bootstrap] Insights: ${existing.length} entries missing the sphera relation — recreating.`);
+    await strapi.db.query(uid).deleteMany({ where: { id: { $in: existing.map((e: any) => e.id) } } });
+  }
+
+  const spheras = await strapi.db.query('api::sphera.sphera').findMany();
+  const sphereIdBySlug = new Map(spheras.map((s: any) => [s.slug, s.documentId]));
+
+  for (const { sphereSlug, ...data } of INSIGHTS) {
+    const sphereDocumentId = sphereIdBySlug.get(sphereSlug);
+    await strapi.documents(uid).create({
+      data: { ...data, ...(sphereDocumentId ? { sphera: { connect: [{ documentId: sphereDocumentId }] } } : {}) },
+      status: 'published',
+    });
+  }
+  strapi.log.info(`[bootstrap] Insights: seeded ${INSIGHTS.length} entries with sphera relation.`);
+}
+
 async function seedContent(strapi: any) {
   await seedCollection(strapi, 'api::sphera.sphera', 'Spheras', SPHERAS);
   await seedCollection(strapi, 'api::industry.industry', 'Industries', INDUSTRIES);
   await seedCollection(strapi, 'api::solution.solution', 'Solutions', SOLUTIONS);
   await seedCollection(strapi, 'api::partner.partner', 'Partners', PARTNERS);
   await seedCollection(strapi, 'api::case-study.case-study', 'Case Studies', CASE_STUDIES);
-  await seedCollection(strapi, 'api::insight.insight', 'Insights', INSIGHTS);
+  await seedInsights(strapi);
   await seedCollection(strapi, 'api::testimonial.testimonial', 'Testimonials', TESTIMONIALS);
   await seedCollection(strapi, 'api::job-opening.job-opening', 'Job Openings', JOB_OPENINGS);
 }

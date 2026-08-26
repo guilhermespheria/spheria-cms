@@ -36,6 +36,12 @@
         "images"
       ],
       "multiple": false
+    },
+    "insights": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::insight.insight",
+      "mappedBy": "sphera"
     }
   }
 }

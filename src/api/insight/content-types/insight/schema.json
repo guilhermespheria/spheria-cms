@@ -21,9 +21,11 @@
       "targetField": "title",
       "required": true
     },
-    "category": {
-      "type": "string",
-      "required": true
+    "sphera": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::sphera.sphera",
+      "inversedBy": "insights"
     },
     "date": {
       "type": "date"
